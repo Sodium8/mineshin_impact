@@ -1,6 +1,6 @@
-package com.sodium.mineshinImpact.network;
+package com.sodium.casinomania.network;
 
-import com.sodium.mineshinImpact.network.packets.SaveCodePacket;
+import com.sodium.casinomania.network.packets.SaveCodePacket;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 

@@ -1,4 +1,4 @@
-package com.sodium.mineshinImpact;
+package com.sodium.casinomania;
 
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
@@ -11,11 +11,11 @@ import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
 // This class will not load on dedicated servers. Accessing client side code from here is safe.
-@Mod(value = MineshinImpact.MODID, dist = Dist.CLIENT)
+@Mod(value = Casinomania.MODID, dist = Dist.CLIENT)
 // You can use EventBusSubscriber to automatically register all static methods in the class annotated with @SubscribeEvent
-@EventBusSubscriber(modid = MineshinImpact.MODID, value = Dist.CLIENT)
-public class MineshinImpactClient {
-    public MineshinImpactClient(ModContainer container) {
+@EventBusSubscriber(modid = Casinomania.MODID, value = Dist.CLIENT)
+public class CasinomaniaClient {
+    public CasinomaniaClient(ModContainer container) {
         // Allows NeoForge to create a config screen for this mod's configs.
         // The config screen is accessed by going to the Mods screen > clicking on your mod > clicking on config.
         // Do not forget to add translations for your config options to the en_us.json file.
@@ -25,7 +25,7 @@ public class MineshinImpactClient {
     @SubscribeEvent
     static void onClientSetup(FMLClientSetupEvent event) {
         // Some client setup code
-        MineshinImpact.LOGGER.info("HELLO FROM CLIENT SETUP");
-        MineshinImpact.LOGGER.info("MINECRAFT NAME >> {}", Minecraft.getInstance().getUser().getName());
+        Casinomania.LOGGER.info("HELLO FROM CLIENT SETUP");
+        Casinomania.LOGGER.info("MINECRAFT NAME >> {}", Minecraft.getInstance().getUser().getName());
     }
 }

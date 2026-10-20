@@ -1,11 +1,10 @@
-package com.sodium.mineshinImpact.block.entity;
+package com.sodium.casinomania.block.entity;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-import static com.sodium.mineshinImpact.MineshinImpact.MODID;
+import static com.sodium.casinomania.Casinomania.MODID;
 
 public class ModBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =

@@ -1,10 +1,8 @@
-package com.sodium.mineshinImpact.item;
+package com.sodium.casinomania.item;
 
-import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-import static com.sodium.mineshinImpact.MineshinImpact.MODID;
+import static com.sodium.casinomania.Casinomania.MODID;
 
 public class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);

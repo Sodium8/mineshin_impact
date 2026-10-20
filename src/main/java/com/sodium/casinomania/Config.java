@@ -1,4 +1,4 @@
-package com.sodium.mineshinImpact;
+package com.sodium.casinomania;
 
 import java.util.List;
 

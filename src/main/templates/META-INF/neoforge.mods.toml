@@ -21,13 +21,13 @@ license="Some license"
 [[mods]] #mandatory
 
 # The modid of the mod
-modId="mineshin_impact" #mandatory
+modId="casinomania" #mandatory
 
 # The version number of the mod
 version="1.0.0" #mandatory
 
 # A display name for the mod
-displayName="Mineshin Impact" #mandatory
+displayName="Casinomania" #mandatory
 
 # A URL to query for updates for this mod. See the JSON update specification https://docs.neoforged.net/docs/misc/updatechecker/
 #updateJSONURL="https://change.me.example.invalid/updates.json" #optional
@@ -46,7 +46,7 @@ displayName="Mineshin Impact" #mandatory
 
 # The description text for the mod (multi line!) (#mandatory)
 description='''
-Mod, adding playable genshin characters to the minecraft world
+Mod, casino things, acting in game
 '''
 
 # The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.
@@ -59,7 +59,7 @@ Mod, adding playable genshin characters to the minecraft world
 #file="META-INF/accesstransformer.cfg"
 
 # A dependency - use the . to indicate dependency for a specific modid. Dependencies are optional.
-[[dependencies.mineshin_impact]] #optional
+[[dependencies.casinomania]] #optional
     # the modid of the dependency
     modId="neoforge" #mandatory
     # The type of the dependency. Can be one of "required", "optional", "incompatible" or "discouraged" (case insensitive).
@@ -78,7 +78,7 @@ Mod, adding playable genshin characters to the minecraft world
     side="BOTH"
 
 # Here's another dependency
-[[dependencies.mineshin_impact]]
+[[dependencies.casinomania]]
     modId="minecraft"
     type="required"
     # This version range declares a minimum of the current minecraft version up to but not including the next major version

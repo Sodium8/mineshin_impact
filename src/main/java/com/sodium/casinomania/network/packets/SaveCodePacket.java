@@ -1,4 +1,4 @@
-package com.sodium.mineshinImpact.network.packets;
+package com.sodium.casinomania.network.packets;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -8,7 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-import static com.sodium.mineshinImpact.MineshinImpact.MODID;
+import static com.sodium.casinomania.Casinomania.MODID;
 
 public record SaveCodePacket(BlockPos pos, String code) implements CustomPacketPayload {
 
