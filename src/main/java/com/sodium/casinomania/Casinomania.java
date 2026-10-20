@@ -30,13 +30,13 @@ public class Casinomania {
 
     public Casinomania(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::commonSetup);
+        NeoForge.EVENT_BUS.register(this);
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
         CREATIVE_MODE_TABS.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
         //ModMenus.register(modEventBus);
 
-        NeoForge.EVENT_BUS.register(this);
 
         modEventBus.addListener(this::addCreative);
         /*NeoForge.EVENT_BUS.addListener(ModEvents::onChunkLoad);
