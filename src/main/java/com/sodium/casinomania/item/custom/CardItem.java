@@ -22,5 +22,4 @@ public class CardItem extends Item {
         System.out.println("card is"+card);
         return super.use(level, player, usedHand);
     }
-
 }
