@@ -16,8 +16,12 @@ public class ModItemModelProvider extends ItemModelProvider {
 
     @Override
     protected void registerModels() {
+        // Register all poker cards
         for (DeferredItem<Item> i : ModItems.cards){
             basicItem(i.get());
         }
+        
+        // Register the unmarked card
+        basicItem(ModItems.CARD_UNMARKED_ITEM.get());
     }
 }

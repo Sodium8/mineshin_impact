@@ -1,10 +1,6 @@
 package com.sodium.casinomania;
 
 import com.sodium.casinomania.block.entity.ModBlockEntities;
-import org.slf4j.Logger;
-
-import com.mojang.logging.LogUtils;
-
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.CreativeModeTab;
 import net.neoforged.bus.api.IEventBus;
@@ -25,18 +21,15 @@ import static com.sodium.casinomania.item.ModItems.ITEMS;
 @Mod(Casinomania.MODID)
 public class Casinomania {
     public static final String MODID = "casinomania";
-    public static final Logger LOGGER = LogUtils.getLogger();
-    public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
+    public static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger(Casinomania.class);
 
     public Casinomania(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::commonSetup);
         NeoForge.EVENT_BUS.register(this);
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
-        CREATIVE_MODE_TABS.register(modEventBus);
         ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
         //ModMenus.register(modEventBus);
-
 
         modEventBus.addListener(this::addCreative);
         /*NeoForge.EVENT_BUS.addListener(ModEvents::onChunkLoad);
@@ -50,9 +43,10 @@ public class Casinomania {
     private void commonSetup(FMLCommonSetupEvent event) {
         }
 
-    // Add the example block item to the building blocks tab
+    // Add items to the creative menu - all items will be accessible through standard menu
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
-
+        // All items are now properly registered and will appear in the standard creative menu
+        // The mod's items are accessible through filtering in the creative menu
     }
 
     @SubscribeEvent

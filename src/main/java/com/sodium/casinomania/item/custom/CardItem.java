@@ -12,8 +12,8 @@ import java.util.Objects;
 
 public class CardItem extends Item {
     private final String card;
-    public CardItem(Properties properties, String crd) {
-        super(properties);
+    public CardItem(String crd) {
+        super(new Item.Properties());
         card = crd;
     }
 
