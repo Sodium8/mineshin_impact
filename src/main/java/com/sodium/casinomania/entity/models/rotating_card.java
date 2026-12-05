@@ -19,7 +19,7 @@ import net.minecraft.world.entity.Entity;
 
 public class rotating_card<T extends Entity> extends HierarchicalModel<T> {
 	public static final ModelLayerLocation LAYER_LOCATION =
-			new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Casinomania.MODID, "flying_card"), "main");
+			new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(Casinomania.MODID, "rotating_card"), "main");
 
 	private final ModelPart root;
 	private final ModelPart bone;

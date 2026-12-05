@@ -89,29 +89,6 @@ public class SpadesBoomerang extends Projectile implements ItemSupplier {
 
         this.maxFlightTicks = Math.max(5, (int) (30.0D * ((double) rankValue / 10.0D)));
         this.setPos(owner.getX(), owner.getEyeY() - 0.1D, owner.getZ());
-        this.entityData.set(BONUS_DAMAGE, parseCardBonusDamage(safeSymbol));
-    }
-
-    private static int parseCardBonusDamage(String cardSymbol) {
-        if (cardSymbol == null || cardSymbol.isEmpty()) {
-            return 0;
-        }
-        if (cardSymbol.contains("A")) {
-            return 10;
-        } else if (cardSymbol.contains("J")) {
-            return 8;
-        } else if (cardSymbol.contains("Q")) {
-            return 6;
-        } else if (cardSymbol.contains("K")) {
-            return 4;
-        } else {
-            try {
-                int rank = Integer.parseInt(cardSymbol.substring(1));
-                return Math.max(0, rank * DAMAGE_PER_CARD_RANK);
-            } catch (NumberFormatException | IndexOutOfBoundsException ignored) {
-                return 0;
-            }
-        }
     }
 
     public String getCardSym() {

@@ -31,7 +31,6 @@ public class CardItem extends Item {
     private static final float FAN_STEP_YAW = 10.0F;
     private static final float ACE_STEP_YAW = 10.0F;
     private static final double KING_SPAWN_DISTANCE = 2.0D;
-    private static final float CLUBS_NUMBER_POWER_PER_RANK = 0.5F; // 2 -> 1.0, 10 -> 5.0
     private static final float CLUBS_THROW_VELOCITY = 1.25F;
     private static final String TAG_GUIDED_BOOMERANG_UUID = "GuidedBoomerangUuid";
 
@@ -131,7 +130,7 @@ public class CardItem extends Item {
             );
 
             if (!level.isClientSide()) {
-                List<float[]> angles = getShotAngles(rank, player.getYRot(), player.getXRot());
+                List<float[]> angles = getShotAngles(player, rank);
                 boolean chosen = false;
                 for (float[] yawPitch : angles) {
                     SpadesBoomerang boomerang = new SpadesBoomerang(level, player, card);
@@ -209,8 +208,8 @@ public class CardItem extends Item {
                     ClubsBombProjectile bomb = new ClubsBombProjectile(level, player, card);
                     bomb.shootFromRotation(
                             player,
-                            player.getXRot(),
                             player.getYRot(),
+                            player.getXRot(),
                             0.0F,
                             CLUBS_THROW_VELOCITY,
                             LAUNCH_INACCURACY
@@ -247,8 +246,8 @@ public class CardItem extends Item {
                     } else {
                         rocket.shootFromRotation(
                                 player,
-                                player.getXRot(),
                                 player.getYRot(),
+                                player.getXRot(),
                                 0.0F,
                                 1.45F,
                                 LAUNCH_INACCURACY
@@ -358,7 +357,9 @@ public class CardItem extends Item {
         CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.remove(TAG_GUIDED_BOOMERANG_UUID));
     }
 
-    private List<float[]> getShotAngles(String rank, float baseYaw, float basePitch) {
+    private List<float[]> getShotAngles(Player player, String rank) {
+        float baseYaw = player.getYRot();
+        float basePitch = player.getXRot();
         List<float[]> result = new ArrayList<>();
 
         if ("A".equals(rank)) {
