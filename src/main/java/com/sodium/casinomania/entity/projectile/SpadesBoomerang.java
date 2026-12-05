@@ -372,11 +372,7 @@ public class SpadesBoomerang extends Projectile implements ItemSupplier {
     }
 
     private float calculateDamage(LivingEntity owner) {
-        float baseDamage = 2.0F + this.entityData.get(BONUS_DAMAGE);
-        if (owner.getMainHandItem().getItem() instanceof CardItem cardItem) {
-            baseDamage += parseCardBonusDamage(cardItem.getCardSymbol());
-        }
-        return baseDamage;
+        return 2.0F + this.entityData.get(BONUS_DAMAGE);
     }
 
     @Override
