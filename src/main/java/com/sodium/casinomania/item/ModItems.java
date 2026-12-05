@@ -77,7 +77,6 @@ public class ModItems {
 
     // Unmarked Card
     public static final DeferredItem<Item> CARD_UNMARKED_ITEM = ITEMS.register("card_unmarked_item", () -> new UnmarkedCardItem(new Item.Properties()));
-    
     // Create list of all cards for random selection
     public static final ArrayList<DeferredItem<Item>> cards = new ArrayList<>(Arrays.asList(
         // Spades
@@ -89,6 +88,71 @@ public class ModItems {
         // Clubs
         CARD_CA_ITEM, CARD_C2_ITEM, CARD_C3_ITEM, CARD_C4_ITEM, CARD_C5_ITEM, CARD_C6_ITEM, CARD_C7_ITEM, CARD_C8_ITEM, CARD_C9_ITEM, CARD_C10_ITEM, CARD_CJ_ITEM, CARD_CQ_ITEM, CARD_CK_ITEM
     ));
+    public static Item getCardBySymbol(String symbol){
+        switch (symbol) {
+            // Spades
+            case "♠A": return CARD_SA_ITEM.get();
+            case "♠2": return CARD_S2_ITEM.get();
+            case "♠3": return CARD_S3_ITEM.get();
+            case "♠4": return CARD_S4_ITEM.get();
+            case "♠5": return CARD_S5_ITEM.get();
+            case "♠6": return CARD_S6_ITEM.get();
+            case "♠7": return CARD_S7_ITEM.get();
+            case "♠8": return CARD_S8_ITEM.get();
+            case "♠9": return CARD_S9_ITEM.get();
+            case "♠10": return CARD_S10_ITEM.get();
+            case "♠J": return CARD_SJ_ITEM.get();
+            case "♠Q": return CARD_SQ_ITEM.get();
+            case "♠K": return CARD_SK_ITEM.get();
+            
+            // Hearts
+            case "♥A": return CARD_HA_ITEM.get();
+            case "♥2": return CARD_H2_ITEM.get();
+            case "♥3": return CARD_H3_ITEM.get();
+            case "♥4": return CARD_H4_ITEM.get();
+            case "♥5": return CARD_H5_ITEM.get();
+            case "♥6": return CARD_H6_ITEM.get();
+            case "♥7": return CARD_H7_ITEM.get();
+            case "♥8": return CARD_H8_ITEM.get();
+            case "♥9": return CARD_H9_ITEM.get();
+            case "♥10": return CARD_H10_ITEM.get();
+            case "♥J": return CARD_HJ_ITEM.get();
+            case "♥Q": return CARD_HQ_ITEM.get();
+            case "♥K": return CARD_HK_ITEM.get();
+            
+            // Diamonds
+            case "♦A": return CARD_DA_ITEM.get();
+            case "♦2": return CARD_D2_ITEM.get();
+            case "♦3": return CARD_D3_ITEM.get();
+            case "♦4": return CARD_D4_ITEM.get();
+            case "♦5": return CARD_D5_ITEM.get();
+            case "♦6": return CARD_D6_ITEM.get();
+            case "♦7": return CARD_D7_ITEM.get();
+            case "♦8": return CARD_D8_ITEM.get();
+            case "♦9": return CARD_D9_ITEM.get();
+            case "♦10": return CARD_D10_ITEM.get();
+            case "♦J": return CARD_DJ_ITEM.get();
+            case "♦Q": return CARD_DQ_ITEM.get();
+            case "♦K": return CARD_DK_ITEM.get();
+            
+            // Clubs
+            case "♣A": return CARD_CA_ITEM.get();
+            case "♣2": return CARD_C2_ITEM.get();
+            case "♣3": return CARD_C3_ITEM.get();
+            case "♣4": return CARD_C4_ITEM.get();
+            case "♣5": return CARD_C5_ITEM.get();
+            case "♣6": return CARD_C6_ITEM.get();
+            case "♣7": return CARD_C7_ITEM.get();
+            case "♣8": return CARD_C8_ITEM.get();
+            case "♣9": return CARD_C9_ITEM.get();
+            case "♣10": return CARD_C10_ITEM.get();
+            case "♣J": return CARD_CJ_ITEM.get();
+            case "♣Q": return CARD_CQ_ITEM.get();
+            case "♣K": return CARD_CK_ITEM.get();
+            
+            default: return CARD_UNMARKED_ITEM.get();
+        }
+    }
     
     public static Item getRandomCard(){
         if (cards.isEmpty()) {
