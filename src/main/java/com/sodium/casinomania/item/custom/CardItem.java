@@ -208,8 +208,8 @@ public class CardItem extends Item {
                     ClubsBombProjectile bomb = new ClubsBombProjectile(level, player, card);
                     bomb.shootFromRotation(
                             player,
-                            player.getYRot(),
                             player.getXRot(),
+                            player.getYRot(),
                             0.0F,
                             CLUBS_THROW_VELOCITY,
                             LAUNCH_INACCURACY
