@@ -2,6 +2,7 @@ package com.sodium.casinomania.networking;
 
 import com.sodium.casinomania.Casinomania;
 import com.sodium.casinomania.networking.packets.AdjustGuidedDistancePayload;
+import com.sodium.casinomania.networking.packets.CardThrowAnimationPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -20,6 +21,11 @@ public class ModMessages {
                 AdjustGuidedDistancePayload.TYPE,
                 AdjustGuidedDistancePayload.STREAM_CODEC,
                 AdjustGuidedDistancePayload::handleOnServer
+        );
+        registrar.playToClient(
+                CardThrowAnimationPayload.TYPE,
+                CardThrowAnimationPayload.STREAM_CODEC,
+                CardThrowAnimationPayload::handleOnClient
         );
     }
 

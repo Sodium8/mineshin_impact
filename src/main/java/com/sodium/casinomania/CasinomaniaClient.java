@@ -1,5 +1,6 @@
 package com.sodium.casinomania;
 
+import com.sodium.casinomania.client.particle.ModParticles;
 import com.sodium.casinomania.client.renderer.ClubsBombRenderer;
 import com.sodium.casinomania.client.renderer.SpadesBoomerangRenderer;
 import com.sodium.casinomania.entity.ModProjectiles;
@@ -40,5 +41,5 @@ public class CasinomaniaClient {
 
     @SubscribeEvent
     static void onClientSetup(FMLClientSetupEvent event) {
-        }
+    }
 }

@@ -31,6 +31,7 @@ import net.minecraft.world.phys.Vec3;
 import javax.annotation.Nullable;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class ClubsBombProjectile extends Projectile implements ItemSupplier {
     private static final EntityDataAccessor<Optional<UUID>> OWNER_UUID =
@@ -47,6 +48,7 @@ public class ClubsBombProjectile extends Projectile implements ItemSupplier {
     private static final double GRAVITY = 0.045D;
     private static final float BASE_EXPLOSION_POWER = 5F;
     private static final float ACE_EXPLOSION_POWER = 6.0F;
+    private static final float KING_EXPLOSION_POWER = 8.0F; // King is more powerful than Ace
     private static final float NUMBER_POWER_PER_RANK = 1F;
     private static final int FUSE_TICKS = 60;
     private static final int MAX_HOMING_TICKS = 240;
@@ -54,6 +56,28 @@ public class ClubsBombProjectile extends Projectile implements ItemSupplier {
     private static final double HOMING_TURN_LERP = 0.55D;
     private static final float SPLIT_SPEED = 0.85F;
     private static final double SPLIT_UPWARD_BOOST = 0.25D;
+    private static final int KING_CHAIN_EXPLOSIONS = 3; // Number of chain explosions for King
+    private static final double KING_CHAIN_RADIUS = 3.0D; // Radius for chain explosions
+    private static final int KING_AREA_DENIAL_DURATION = 200; // 10 seconds (200 ticks)
+    private static final double KING_AREA_DENIAL_RADIUS = 5.0D; // Area denial radius
+    private static final float KING_AREA_DENIAL_DAMAGE = 2.0F; // Damage per tick in the zone
+    
+    // Static tracker for area denial zones
+    private static final ConcurrentHashMap<UUID, AreaDenialZone> activeAreaDenialZones = new ConcurrentHashMap<>();
+    
+    private static class AreaDenialZone {
+        final Vec3 center;
+        final Entity source;
+        final ServerLevel level;
+        int ticksRemaining;
+        
+        AreaDenialZone(Vec3 center, Entity source, ServerLevel level) {
+            this.center = center;
+            this.source = source;
+            this.level = level;
+            this.ticksRemaining = KING_AREA_DENIAL_DURATION;
+        }
+    }
 
     private static final Vec3[] CARDINAL_DIRS = {
             new Vec3(0.0D, 0.0D, -1.0D),
@@ -160,6 +184,10 @@ public class ClubsBombProjectile extends Projectile implements ItemSupplier {
 
     private boolean isClubsAce() {
         return "♣A".equals(this.getCardSym());
+    }
+
+    private boolean isClubsKing() {
+        return "♣K".equals(this.getCardSym());
     }
 
     private float getNumberCardExplosionPower() {
@@ -357,6 +385,13 @@ public class ClubsBombProjectile extends Projectile implements ItemSupplier {
             return;
         }
 
+        if (this.isClubsKing()) {
+            // King of Clubs: Royal Demolition - massive explosion with chain reactions
+            createKingExplosion(serverLevel, sourceEntity, hitPos);
+            this.discard();
+            return;
+        }
+
         int gen = this.getGeneration();
         float power = switch (gen) {
             case 0 -> BASE_EXPLOSION_POWER;
@@ -388,14 +423,235 @@ public class ClubsBombProjectile extends Projectile implements ItemSupplier {
     }
 
     public static void createExplosion(Level level, Entity source, Vec3 pos, float power) {
+        // Use MOBS explosion interaction to ensure entities take damage
         level.explode(
                 source,
                 pos.x,
                 pos.y,
                 pos.z,
                 power,
-                Level.ExplosionInteraction.TNT
+                Level.ExplosionInteraction.MOB
         );
+    }
+
+    private void createKingExplosion(ServerLevel level, Entity source, Vec3 centerPos) {
+        // Main royal explosion - more powerful than Ace
+        createExplosion(level, source, centerPos, KING_EXPLOSION_POWER);
+        
+        // Create area denial zone
+        createAreaDenialZone(level, source, centerPos);
+        
+        // Chain reaction explosions for royal devastation
+        for (int i = 0; i < KING_CHAIN_EXPLOSIONS; i++) {
+            // Create chain explosions in a pattern around the main explosion
+            double angle = (2.0 * Math.PI * i) / KING_CHAIN_EXPLOSIONS;
+            double radius = KING_CHAIN_RADIUS * (0.8 + 0.4 * level.getRandom().nextDouble()); // Vary radius slightly
+            
+            double chainX = centerPos.x + Math.cos(angle) * radius;
+            double chainZ = centerPos.z + Math.sin(angle) * radius;
+            double chainY = centerPos.y + (level.getRandom().nextDouble() - 0.5) * 2.0; // Vary height
+            
+            Vec3 chainPos = new Vec3(chainX, chainY, chainZ);
+            
+            // Chain explosions are slightly less powerful than the main one
+            float chainPower = KING_EXPLOSION_POWER * 0.7F;
+            
+            // Add delay between chain explosions for dramatic effect
+            final int delay = i + 1;
+            level.getServer().execute(() -> {
+                try {
+                    Thread.sleep(100 * delay); // Stagger the explosions
+                    createExplosion(level, source, chainPos, chainPower);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            });
+        }
+    }
+    
+    private void createAreaDenialZone(ServerLevel level, Entity source, Vec3 centerPos) {
+        // Create a lingering danger zone that damages entities over time
+        UUID zoneId = UUID.randomUUID();
+        AreaDenialZone zone = new AreaDenialZone(centerPos, source, level);
+        activeAreaDenialZones.put(zoneId, zone);
+        
+        // Create visual marker on the ground to show the danger zone
+        createGroundMarker(level, centerPos);
+        
+        // The zone will be ticked by the static tick method
+    }
+    
+    private void createGroundMarker(ServerLevel level, Vec3 centerPos) {
+        // Create a visible marker on the ground to indicate the danger zone
+        // Place wither roses or similar dark blocks in a pattern
+        
+        int radius = (int) Math.ceil(KING_AREA_DENIAL_RADIUS);
+        net.minecraft.core.BlockPos center = net.minecraft.core.BlockPos.containing(centerPos);
+        
+        // Create a circular pattern of wither roses on the ground
+        for (int x = -radius; x <= radius; x++) {
+            for (int z = -radius; z <= radius; z++) {
+                double distance = Math.sqrt(x * x + z * z);
+                
+                // Place wither roses at the edge of the zone
+                if (Math.abs(distance - KING_AREA_DENIAL_RADIUS) < 1.0) {
+                    net.minecraft.core.BlockPos pos = center.offset(x, 0, z);
+                    
+                    // Find ground level
+                    net.minecraft.core.BlockPos groundPos = pos;
+                    for (int y = 0; y < 5; y++) {
+                        if (level.getBlockState(groundPos.below()).isSolid()) {
+                            groundPos = groundPos.above();
+                            break;
+                        }
+                        groundPos = groundPos.above();
+                    }
+                    
+                    // Place wither rose if air block
+                    if (level.isEmptyBlock(groundPos)) {
+                        level.setBlock(groundPos, net.minecraft.world.level.block.Blocks.WITHER_ROSE.defaultBlockState(), 3);
+                    }
+                }
+            }
+        }
+    }
+    
+    /**
+     * Static method to tick all active area denial zones.
+     * This should be called from a server tick event.
+     */
+    public static void tickAreaDenialZones() {
+        activeAreaDenialZones.entrySet().removeIf(entry -> {
+            AreaDenialZone zone = entry.getValue();
+            zone.ticksRemaining--;
+            
+            // Apply damage every 10 ticks (0.5 seconds)
+            if (zone.ticksRemaining % 10 == 0) {
+                applyAreaDenialDamage(zone.level, zone.source, zone.center);
+            }
+            
+            // Remove zone when duration expires
+            return zone.ticksRemaining <= 0;
+        });
+    }
+    
+    private static void applyAreaDenialDamage(ServerLevel level, Entity source, Vec3 centerPos) {
+        // Find all living entities within the area denial radius
+        net.minecraft.world.phys.AABB aabb = new net.minecraft.world.phys.AABB(
+            centerPos.x - KING_AREA_DENIAL_RADIUS,
+            centerPos.y - KING_AREA_DENIAL_RADIUS,
+            centerPos.z - KING_AREA_DENIAL_RADIUS,
+            centerPos.x + KING_AREA_DENIAL_RADIUS,
+            centerPos.y + KING_AREA_DENIAL_RADIUS,
+            centerPos.z + KING_AREA_DENIAL_RADIUS
+        );
+        
+        int entitiesAffected = 0;
+        for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, aabb)) {
+            // Don't damage the owner or players in creative mode
+            if (entity == source) continue;
+            if (entity instanceof Player player && player.isCreative()) continue;
+            
+            // Check if entity is within the spherical radius
+            double distance = entity.distanceTo(source);
+            if (distance <= KING_AREA_DENIAL_RADIUS) {
+                entitiesAffected++;
+                
+                // Apply damage
+                entity.hurt(level.damageSources().magic(), KING_AREA_DENIAL_DAMAGE);
+                
+                // Apply wither effect for elegance (slow damage over time)
+                if (entity instanceof LivingEntity living) {
+                    living.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.WITHER,
+                        100, // 5 seconds
+                        0  // Level 1
+                    ));
+                }
+                
+                // Spawn wither-style particles for visual feedback
+                spawnWitherParticles(level, entity.position());
+            }
+        }
+        
+        // Debug logging
+        if (entitiesAffected > 0) {
+            System.out.println("[King of Clubs] Area denial affecting " + entitiesAffected + " entities at " + centerPos);
+        }
+        
+        // Spawn ambient wither particles in the area to show the danger zone
+        spawnAmbientWitherParticles(level, centerPos);
+    }
+    
+    private static void spawnWitherParticles(ServerLevel level, Vec3 pos) {
+        // Spawn dark wither-style particles around affected entities
+        for (int i = 0; i < 5; i++) {
+            double offsetX = (level.getRandom().nextDouble() - 0.5) * 1.0;
+            double offsetY = level.getRandom().nextDouble() * 2.0;
+            double offsetZ = (level.getRandom().nextDouble() - 0.5) * 1.0;
+            
+            // Use SOUL_FIRE_FLAME for wither effect (dark, ominous particles)
+            level.sendParticles(
+                net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME,
+                pos.x + offsetX,
+                pos.y + offsetY,
+                pos.z + offsetZ,
+                1,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+            );
+        }
+    }
+    
+    private static void spawnAmbientWitherParticles(ServerLevel level, Vec3 centerPos) {
+        // Create a visible danger zone with ambient wither particles
+        // Spawn particles in a spherical pattern around the center
+        
+        int particleCount = 8; // Number of particles per tick
+        for (int i = 0; i < particleCount; i++) {
+            // Random position within the sphere
+            double theta = level.getRandom().nextDouble() * Math.PI * 2;
+            double phi = Math.acos(2.0 * level.getRandom().nextDouble() - 1.0);
+            double radius = KING_AREA_DENIAL_RADIUS * (0.3 + 0.7 * level.getRandom().nextDouble());
+            
+            double x = centerPos.x + radius * Math.sin(phi) * Math.cos(theta);
+            double y = centerPos.y + radius * Math.cos(phi);
+            double z = centerPos.z + radius * Math.sin(phi) * Math.sin(theta);
+            
+            // Spawn wither-style particles
+            level.sendParticles(
+                net.minecraft.core.particles.ParticleTypes.SOUL_FIRE_FLAME,
+                x,
+                y,
+                z,
+                1,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+            );
+        }
+        
+        // Also spawn some SMOKE particles for additional atmosphere
+        if (level.getRandom().nextBoolean()) {
+            double offsetX = (level.getRandom().nextDouble() - 0.5) * KING_AREA_DENIAL_RADIUS * 2;
+            double offsetY = level.getRandom().nextDouble() * 2.0;
+            double offsetZ = (level.getRandom().nextDouble() - 0.5) * KING_AREA_DENIAL_RADIUS * 2;
+            
+            level.sendParticles(
+                net.minecraft.core.particles.ParticleTypes.SMOKE,
+                centerPos.x + offsetX,
+                centerPos.y + offsetY,
+                centerPos.z + offsetZ,
+                1,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+            );
+        }
     }
 
     @Override

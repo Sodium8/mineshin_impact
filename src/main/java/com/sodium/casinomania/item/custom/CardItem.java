@@ -2,9 +2,11 @@ package com.sodium.casinomania.item.custom;
 
 import com.sodium.casinomania.entity.projectile.ClubsBombProjectile;
 import com.sodium.casinomania.entity.projectile.SpadesBoomerang;
+import com.sodium.casinomania.networking.packets.CardThrowAnimationPayload;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -20,6 +22,7 @@ import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -97,6 +100,14 @@ public class CardItem extends Item {
             );
 
             if (!level.isClientSide()) {
+                // Send animation packet to all clients
+                if (player instanceof ServerPlayer serverPlayer) {
+                    PacketDistributor.sendToPlayersTrackingEntityAndSelf(
+                        serverPlayer,
+                        new CardThrowAnimationPayload(serverPlayer.getUUID())
+                    );
+                }
+                
                 releaseActiveGuidedBoomerang(level, itemstack);
 
                 Vec3 spawnPos = player.getEyePosition().add(player.getLookAngle().normalize().scale(KING_SPAWN_DISTANCE));
@@ -130,6 +141,14 @@ public class CardItem extends Item {
             );
 
             if (!level.isClientSide()) {
+                // Send animation packet to all clients
+                if (player instanceof ServerPlayer serverPlayer) {
+                    PacketDistributor.sendToPlayersTrackingEntityAndSelf(
+                        serverPlayer,
+                        new CardThrowAnimationPayload(serverPlayer.getUUID())
+                    );
+                }
+                
                 List<float[]> angles = getShotAngles(player, rank);
                 boolean chosen = false;
                 for (float[] yawPitch : angles) {
@@ -178,10 +197,59 @@ public class CardItem extends Item {
                 );
 
                 if (!level.isClientSide()) {
+                    // Send animation packet to all clients
+                    if (player instanceof ServerPlayer serverPlayer) {
+                        PacketDistributor.sendToPlayersTrackingEntityAndSelf(
+                            serverPlayer,
+                            new CardThrowAnimationPayload(serverPlayer.getUUID())
+                        );
+                    }
+                    
                     ClubsBombProjectile bomb = new ClubsBombProjectile(level, player, card);
                     bomb.setPos(player.getX(), player.getEyeY() - 0.1D, player.getZ());
                     bomb.setDeltaMovement(Vec3.ZERO);
                     level.addFreshEntity(bomb);
+                }
+
+                player.awardStat(Stats.ITEM_USED.get(this));
+                if (!player.getAbilities().instabuild) {
+                    itemstack.shrink(1);
+                }
+                return InteractionResultHolder.sidedSuccess(itemstack, level.isClientSide());
+            }
+
+            // Король (K): королевское разрушение - мощнейший взрыв с цепной реакцией
+            if ("K".equals(rank)) {
+                level.playSound(
+                        null,
+                        player.getX(),
+                        player.getY(),
+                        player.getZ(),
+                        SoundEvents.GENERIC_EXPLODE,
+                        SoundSource.PLAYERS,
+                        1.0F,
+                        0.8F / (level.getRandom().nextFloat() * 0.4F + 0.8F)
+                );
+
+                if (!level.isClientSide()) {
+                    // Send animation packet to all clients
+                    if (player instanceof ServerPlayer serverPlayer) {
+                        PacketDistributor.sendToPlayersTrackingEntityAndSelf(
+                            serverPlayer,
+                            new CardThrowAnimationPayload(serverPlayer.getUUID())
+                        );
+                    }
+                    
+                    ClubsBombProjectile kingBomb = new ClubsBombProjectile(level, player, card);
+                    kingBomb.shootFromRotation(
+                            player,
+                            player.getXRot(),
+                            player.getYRot(),
+                            0.0F,
+                            CLUBS_THROW_VELOCITY * 1.2F, // Slightly faster for royal elegance
+                            LAUNCH_INACCURACY * 0.5F // More accurate for a king
+                    );
+                    level.addFreshEntity(kingBomb);
                 }
 
                 player.awardStat(Stats.ITEM_USED.get(this));
@@ -205,6 +273,14 @@ public class CardItem extends Item {
                 );
 
                 if (!level.isClientSide()) {
+                    // Send animation packet to all clients
+                    if (player instanceof ServerPlayer serverPlayer) {
+                        PacketDistributor.sendToPlayersTrackingEntityAndSelf(
+                            serverPlayer,
+                            new CardThrowAnimationPayload(serverPlayer.getUUID())
+                        );
+                    }
+                    
                     ClubsBombProjectile bomb = new ClubsBombProjectile(level, player, card);
                     bomb.shootFromRotation(
                             player,
@@ -236,6 +312,14 @@ public class CardItem extends Item {
                 );
 
                 if (!level.isClientSide()) {
+                    // Send animation packet to all clients
+                    if (player instanceof ServerPlayer serverPlayer) {
+                        PacketDistributor.sendToPlayersTrackingEntityAndSelf(
+                            serverPlayer,
+                            new CardThrowAnimationPayload(serverPlayer.getUUID())
+                        );
+                    }
+                    
                     Entity target = findTargetEntity(player, 1000.0D);
                     ClubsBombProjectile rocket = new ClubsBombProjectile(level, player, card);
                     rocket.setPos(player.getX(), player.getEyeY() - 0.1D, player.getZ());
